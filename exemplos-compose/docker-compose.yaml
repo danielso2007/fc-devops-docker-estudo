@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+
+  db:
+    image: mysql:5.7
+    container_name: db
+    restart: unless-stopped
+    command: --innodb-use-native-aio=0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: nodedb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uappuser -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build:
+      context: ../exemplos/node
+      dockerfile: Dockerfile
+    container_name: app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_USER: appuser
+      DB_PASSWORD: apppass
+      DB_NAME: nodedb
+    volumes:
+      - ../exemplos/node:/usr/src/app
+      - ../exemplos/node/node_modules:/usr/src/app/node_modules
+    ports:
+      - "3000:3000"
+    tty: true
+
+volumes:
+  mysql_data:
