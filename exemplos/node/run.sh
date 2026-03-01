@@ -1,0 +1,1 @@
+docker run --rm -d --network laranet --name hello-express -p 3000:3000 daniel/hello-express:prod

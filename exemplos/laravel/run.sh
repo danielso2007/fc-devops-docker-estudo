@@ -1,0 +1,1 @@
+docker run --rm -d --network laranet --name laravel daniel/laravel-local:prod

@@ -1,0 +1,1 @@
+docker run --rm -d --network laranet --name nginx -p 8080:80 daniel/nginx-local:prod
